@@ -1,343 +1,123 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/contexts/AuthContext";
-import { useOrgId } from "@/hooks/use-org";
-import { GlassPanel } from "@/components/ui-custom/GlassPanel";
-import {
-  IconArrowRight,
-  IconClock,
-  IconCheck,
-  IconHome,
-} from "@/components/ui-custom/CustomIcon";
-import { PageHexBadge } from "@/components/app/PageHexBadge";
-import { PanelSkeleton } from "@/components/ui-custom/TabSkeleton";
-import { PanelError } from "@/components/ui-custom/PanelError";
-import { OnboardingChecklist } from "@/components/app/OnboardingChecklist";
-import { getCachedOnboardedAt } from "@/hooks/use-onboarding-status";
-import { NeedsYouPanel } from "@/components/dashboard/NeedsYouPanel";
-import { ThisWeekPanel } from "@/components/dashboard/ThisWeekPanel";
-import { PacingSnapshot } from "@/components/dashboard/PacingSnapshot";
-import { DashboardHexLauncher } from "@/components/dashboard/DashboardHexLauncher";
-import { LoadSampleCTA } from "@/components/templates/LoadSampleCTA";
+import { ArrowRight, Award, BookOpen, Check, Lightbulb, Sparkles, Zap } from "lucide-react";
+import { ModuleIcon } from "@/components/learning/ModuleIcon";
+import { ProgressBar } from "@/components/learning/ProgressBar";
+import { useProgress } from "@/contexts/ProgressContext";
+import { MODULES } from "@/data/learning";
+import { getContinueModule, getEarnedBadges, getModuleProgress, getOverallProgress } from "@/lib/progress";
 
 export const Route = createFileRoute("/_app/dashboard")({
   component: Dashboard,
+  head: () => ({
+    meta: [
+      { title: "Dashboard — AIgnite" },
+      { name: "description", content: "Track your AI learning progress, XP, level, modules, and earned badges." },
+      { property: "og:title", content: "Your learning dashboard — AIgnite" },
+      { property: "og:description", content: "Continue your next AI lesson and see your progress at a glance." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
 });
 
-type Workspace = {
-  id: string;
-  name: string;
-  status: string;
-  goal: string | null;
-  updated_at: string;
-};
-
-type Activity = {
-  id: string;
-  kind: string;
-  workspace_id: string;
-  actor_id: string;
-  payload: Record<string, unknown>;
-  created_at: string;
-};
-
-const STATUS_DOT: Record<string, string> = {
-  draft: "bg-muted-foreground/40",
-  planning: "bg-accent",
-  live: "bg-primary",
-  complete: "bg-secondary",
-  archived: "bg-muted-foreground/20",
-};
-
-const ACTIVITY_LABEL: Record<string, string> = {
-  "workspace.created": "Created a campaign",
-  "workspace.created_from_template": "Spun up from a template",
-  "workspace.status_changed": "Changed campaign status",
-  "workspace.archived": "Archived a campaign",
-  "workspace.shared": "Shared a campaign",
-  "workspace.drafted_by_ai": "Drafted a campaign with AI",
-  "campaign.named": "Generated a campaign name",
-  "utm.minted": "Minted a UTM link",
-  "list.imported": "Imported a contact list",
-  "list.cleaned": "Cleaned a contact list",
-  "retro.added": "Added a retro",
-  "comment.added": "Left a comment",
-  "asset.added": "Attached an asset",
-  "webhook.dispatched": "Dispatched a webhook",
-  "request.created": "Submitted a request",
-  "request.promoted": "Promoted a request",
-};
-
-// Activity kinds we hide from the dashboard feed (too noisy)
-const NOISY_KINDS = new Set(["workspace.updated", "checklist.completed", "workspace.seeded"]);
-
-const humanizeKind = (k: string) =>
-  ACTIVITY_LABEL[k] ?? k.replace(/[._]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-
-type GroupedActivity = {
-  id: string;
-  kind: string;
-  workspace_id: string;
-  workspace_name: string | null;
-  created_at: string;
-  count: number;
-};
-
-function groupActivity(rows: Activity[], names: Map<string, string>): GroupedActivity[] {
-  const out: GroupedActivity[] = [];
-  for (const r of rows) {
-    if (NOISY_KINDS.has(r.kind)) continue;
-    const last = out[out.length - 1];
-    if (
-      last &&
-      last.workspace_id === r.workspace_id &&
-      last.kind === r.kind &&
-      Math.abs(new Date(last.created_at).getTime() - new Date(r.created_at).getTime()) < 30 * 60 * 1000
-    ) {
-      last.count += 1;
-    } else {
-      out.push({
-        id: r.id,
-        kind: r.kind,
-        workspace_id: r.workspace_id,
-        workspace_name: names.get(r.workspace_id) ?? null,
-        created_at: r.created_at,
-        count: 1,
-      });
-    }
-  }
-  return out.slice(0, 4);
-}
-
 function Dashboard() {
-  const { user } = useAuth();
-  const orgId = useOrgId();
-  const [activeWs, setActiveWs] = useState<Workspace[] | null>(null);
-  const [recentActivity, setRecentActivity] = useState<GroupedActivity[] | null>(null);
-  const [wsError, setWsError] = useState<string | null>(null);
-  const [actError, setActError] = useState<string | null>(null);
-  const [reloadKey, setReloadKey] = useState(0);
-  const [isFirstVisit, setIsFirstVisit] = useState(false);
-
-  useEffect(() => {
-    if (!user) return;
-    let cancelled = false;
-    (async () => {
-      const onboardedAt = await getCachedOnboardedAt(user.id);
-      if (cancelled) return;
-      setIsFirstVisit(!onboardedAt);
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [user?.id]);
-
-
-  useEffect(() => {
-    if (!orgId) return;
-    let cancelled = false;
-    setWsError(null);
-    setActError(null);
-    const load = async () => {
-      const [wsRes, actRes] = await Promise.all([
-        supabase
-          .from("workspaces")
-          .select("id,name,status,goal,updated_at")
-          .eq("org_id", orgId)
-          .in("status", ["planning", "live"])
-          .order("updated_at", { ascending: false })
-          .limit(6),
-        supabase
-          .from("workspace_activity")
-          .select("id,kind,workspace_id,actor_id,payload,created_at")
-          .eq("org_id", orgId)
-          .order("created_at", { ascending: false })
-          .limit(30),
-      ]);
-      if (cancelled) return;
-      if (wsRes.error) {
-        console.error("[Dashboard] failed to load workspaces:", wsRes.error);
-        setWsError(wsRes.error.message ?? "Failed to load");
-      } else {
-        setActiveWs((wsRes.data as Workspace[]) ?? []);
-      }
-      if (actRes.error) {
-        console.error("[Dashboard] failed to load activity:", actRes.error);
-        setActError(actRes.error.message ?? "Failed to load");
-      } else {
-        const acts = (actRes.data as Activity[]) ?? [];
-        // Fetch names for the workspaces referenced in the feed so we can
-        // render "Minted a UTM link · Q2 Product Launch" instead of generic copy.
-        const ids = Array.from(new Set(acts.map((a) => a.workspace_id))).filter(Boolean);
-        const names = new Map<string, string>();
-        if (ids.length) {
-          const { data: wsRows } = await supabase
-            .from("workspaces")
-            .select("id,name")
-            .in("id", ids);
-          for (const r of (wsRows as { id: string; name: string }[] | null) ?? []) {
-            names.set(r.id, r.name);
-          }
-        }
-        setRecentActivity(groupActivity(acts, names));
-      }
-    };
-    load();
-
-    const channel = supabase
-      .channel("dashboard-feed")
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "workspace_activity", filter: `org_id=eq.${orgId}` },
-        () => load(),
-      )
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "workspaces", filter: `org_id=eq.${orgId}` },
-        () => load(),
-      )
-      .subscribe();
-    return () => {
-      cancelled = true;
-      supabase.removeChannel(channel);
-    };
-  }, [orgId, reloadKey]);
-
-  const firstName = user?.user_metadata?.full_name?.split(" ")[0];
+  const { progress, xp, level } = useProgress();
+  const overall = getOverallProgress(progress);
+  const badges = getEarnedBadges(progress);
+  const continueModule = getContinueModule(progress);
+  const allComplete = overall === 100;
 
   return (
-    <div className="space-y-10">
-      <div className="flex items-start gap-4" data-tour="dashboard-hero">
-        <PageHexBadge hue={88} size={26} icon={<IconHome size={22} />} aria-label="Dashboard" />
-        <div className="min-w-0">
-          <div className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
-            {isFirstVisit ? "First visit" : "This week"}
+    <div className="page-enter space-y-8">
+      <section className="relative overflow-hidden rounded-3xl bg-hero p-6 text-hero-foreground shadow-sm sm:p-8">
+        <div className="hero-grid pointer-events-none absolute inset-0" aria-hidden="true" />
+        <div className="relative grid items-center gap-8 sm:grid-cols-[1fr_auto]">
+          <div>
+            <p className="text-eyebrow text-hero-accent">Welcome to AIgnite</p>
+            <h1 className="mt-3 max-w-xl text-3xl sm:text-4xl">Ready to spark your AI skills?</h1>
+            <p className="mt-3 max-w-lg text-sm leading-6 text-hero-muted sm:text-base">
+              Short lessons, useful practice, and smart habits for using AI confidently.
+            </p>
+            <Link
+              to={allComplete ? "/learn" : "/learn/$moduleId"}
+              params={allComplete ? undefined : { moduleId: continueModule.id }}
+              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-foreground transition hover:-translate-y-0.5 hover:shadow-lg"
+            >
+              {allComplete ? "Review your learning" : "Continue Learning"}
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
           </div>
-          <h1 className="mt-1 font-display text-4xl tracking-tight">
-            {isFirstVisit
-              ? firstName
-                ? `Welcome, ${firstName}.`
-                : "Welcome."
-              : firstName
-                ? `Welcome back, ${firstName}.`
-                : "Welcome back."}
-          </h1>
-          <p className="mt-2 max-w-xl text-sm text-muted-foreground">
-            {isFirstVisit
-              ? "Quick tour: load a sample campaign, then poke at the tools below."
-              : "What needs you, how you're pacing, and what's coming up."}
-          </p>
+          <div className="flex items-center gap-4 sm:block sm:text-center">
+            <div className="relative grid size-32 place-items-center">
+              <svg className="absolute inset-0 size-full -rotate-90" viewBox="0 0 120 120" aria-hidden="true">
+                <circle cx="60" cy="60" r="51" fill="none" stroke="currentColor" strokeWidth="9" className="text-sidebar-accent" />
+                <circle cx="60" cy="60" r="51" fill="none" stroke="currentColor" strokeWidth="9" strokeLinecap="round" pathLength="100" strokeDasharray={`${overall} 100`} className="text-hero-accent transition-all duration-700" />
+              </svg>
+              <div><span className="font-display text-3xl font-bold">{overall}%</span><span className="block text-xs text-hero-muted">complete</span></div>
+            </div>
+            <p className="max-w-32 text-sm text-hero-muted sm:mt-3 sm:max-w-none">Overall progress</p>
+          </div>
         </div>
-      </div>
+      </section>
 
-
-      <DashboardHexLauncher />
-
-      <NeedsYouPanel />
-
-      {orgId && <PacingSnapshot orgId={orgId} />}
-
-      <ThisWeekPanel />
-
-      <div>
-        <div className="flex items-end justify-between">
-          <h2 className="font-display text-2xl">In flight</h2>
-          <Link to="/campaigns" className="text-xs text-muted-foreground hover:text-foreground">
-            All campaigns →
-          </Link>
+      <section className="grid grid-cols-3 gap-3 sm:gap-4" aria-label="Learning stats">
+        <div className="surface-card rounded-2xl p-4 sm:p-5">
+          <div className="flex items-center justify-between"><p className="text-xs font-semibold text-muted-foreground sm:text-sm">Total XP</p><Zap className="size-4 text-primary sm:size-5" aria-hidden="true" /></div>
+          <p className="mt-2 font-display text-2xl font-bold sm:text-3xl">{xp}</p>
+          <p className="mt-1 hidden text-xs text-muted-foreground sm:block">Earned from lessons and quizzes</p>
         </div>
-        {wsError ? (
-          <PanelError className="mt-4" onRetry={() => setReloadKey((k) => k + 1)} />
-        ) : activeWs === null ? (
-          <PanelSkeleton className="mt-4" lines={3} />
-        ) : activeWs.length === 0 ? (
-          <div className="mt-4 space-y-4">
-            <GlassPanel className="honeycomb-ghost p-6 text-sm text-muted-foreground">
-              Nothing in planning or live right now. Pick a template or load a sample to see a real campaign wired up.
-            </GlassPanel>
-            <LoadSampleCTA
-              headline="Load a sample campaign"
-              body="Workspace + checklist + budget + KPI, all seeded so you can poke around. Remove it any time."
-              compact
-            />
-          </div>
+        <div className="surface-card rounded-2xl p-4 sm:p-5">
+          <div className="flex items-center justify-between"><p className="text-xs font-semibold text-muted-foreground sm:text-sm">Current level</p><Sparkles className="size-4 text-module-tools sm:size-5" aria-hidden="true" /></div>
+          <p className="mt-2 font-display text-2xl font-bold sm:text-3xl">{level.level}</p>
+          <p className="mt-1 hidden text-xs text-muted-foreground sm:block">{level.remainingXp} XP to the next level</p>
+        </div>
+        <div className="surface-card rounded-2xl p-4 sm:p-5">
+          <div className="flex items-center justify-between"><p className="text-xs font-semibold text-muted-foreground sm:text-sm">Badges</p><Award className="size-4 text-module-ethics sm:size-5" aria-hidden="true" /></div>
+          <p className="mt-2 font-display text-2xl font-bold sm:text-3xl">{badges.length}<span className="text-lg text-muted-foreground">/3</span></p>
+          <p className="mt-1 hidden text-xs text-muted-foreground sm:block">One for each completed module</p>
+        </div>
+      </section>
 
-        ) : (
-          <div className="mt-4 grid gap-3 md:grid-cols-2">
-            {activeWs.map((w) => (
-              <Link key={w.id} to="/campaigns/$id" params={{ id: w.id }} className="block">
-                <GlassPanel className="group flex h-full flex-col gap-3 p-4 lift">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <div className="truncate font-display text-base">{w.name}</div>
-                      {w.goal && <div className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">{w.goal}</div>}
-                    </div>
-                    <span className="inline-flex items-center gap-1.5 shrink-0 text-[10px] uppercase tracking-wider text-muted-foreground">
-                      <span className={`inline-block size-2 rounded-full ${STATUS_DOT[w.status] ?? STATUS_DOT.draft}`} />
-                      {w.status}
-                    </span>
-                  </div>
-                  <div className="mt-auto flex items-center justify-between text-[11px] text-muted-foreground">
-                    <span className="inline-flex items-center gap-1.5">
-                      <IconClock size={12} /> {new Date(w.updated_at).toLocaleDateString()}
-                    </span>
-                    <IconArrowRight size={14} className="transition group-hover:translate-x-1" />
-                  </div>
-                </GlassPanel>
+      <section>
+        <div className="mb-4 flex items-end justify-between gap-4">
+          <div><p className="text-eyebrow text-primary">Your path</p><h2 className="mt-1 text-2xl">Three skills. One smart foundation.</h2></div>
+          <Link to="/learn" className="hidden items-center gap-1 text-sm font-bold text-primary sm:inline-flex">View all <ArrowRight className="size-4" /></Link>
+        </div>
+        <div className="grid gap-4 lg:grid-cols-3">
+          {MODULES.map((module, index) => {
+            const moduleProgress = getModuleProgress(progress, module.id);
+            return (
+              <Link key={module.id} to="/learn/$moduleId" params={{ moduleId: module.id }} className="surface-card card-lift group rounded-2xl p-5">
+                <div className="flex items-start justify-between">
+                  <span className={`grid size-11 place-items-center rounded-xl ${module.softColorClass} ${module.colorClass}`}><ModuleIcon moduleId={module.id} /></span>
+                  {moduleProgress.percent === 100 ? <span className="inline-flex items-center gap-1 rounded-full bg-success-soft px-2.5 py-1 text-xs font-bold text-success"><Check className="size-3.5" /> Complete</span> : <span className="text-xs font-bold text-muted-foreground">0{index + 1}</span>}
+                </div>
+                <h3 className="mt-5 text-lg">{module.title}</h3>
+                <p className="mt-2 min-h-10 text-sm leading-5 text-muted-foreground">{module.description}</p>
+                <div className="mt-5 flex items-center justify-between text-xs font-semibold text-muted-foreground"><span>{moduleProgress.lessonsComplete}/{module.lessons.length} lessons</span><span>{moduleProgress.percent}%</span></div>
+                <ProgressBar value={moduleProgress.percent} label={`${module.title} progress`} className="mt-2" />
+                <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-primary">{moduleProgress.completed ? "Continue module" : "Start module"}<ArrowRight className="size-4 transition-transform group-hover:translate-x-1" /></span>
               </Link>
-            ))}
-          </div>
-        )}
-      </div>
+            );
+          })}
+        </div>
+      </section>
 
-      {/* Activity — trimmed + grouped */}
-      <div>
-        <h2 className="font-display text-2xl">Recent activity</h2>
-        {actError ? (
-          <PanelError className="mt-4" onRetry={() => setReloadKey((k) => k + 1)} />
-        ) : recentActivity === null ? (
-          <PanelSkeleton className="mt-4" lines={4} />
-        ) : recentActivity.length === 0 ? (
-          <GlassPanel className="honeycomb-ghost mt-4 p-8 text-sm text-muted-foreground">
-            Nothing yet. Saving a campaign name, list, or UTM will show up here.
-          </GlassPanel>
-
-        ) : (
-          <GlassPanel className="mt-4 divide-y divide-glass-border">
-            {recentActivity.map((a) => (
-              <Link
-                key={a.id}
-                to="/campaigns/$id"
-                params={{ id: a.workspace_id }}
-                className="flex items-center justify-between gap-3 p-3.5 text-sm hover:bg-glass/30"
-              >
-                <span className="flex min-w-0 items-center gap-3">
-                  <IconCheck size={14} className="shrink-0 text-primary" />
-                  <span className="min-w-0 text-sm text-foreground">
-                    {humanizeKind(a.kind)}
-                    {a.workspace_name && (
-                      <span className="ml-2 text-muted-foreground">
-                        ·{" "}
-                        <span className="text-foreground/80">{a.workspace_name}</span>
-                      </span>
-                    )}
-                    {a.count > 1 && (
-                      <span className="ml-2 text-xs text-muted-foreground">×{a.count}</span>
-                    )}
-                  </span>
-                </span>
-                <span className="inline-flex shrink-0 items-center gap-1 text-[11px] text-muted-foreground">
-                  <IconClock size={11} /> {new Date(a.created_at).toLocaleString()}
-                </span>
-              </Link>
-            ))}
-          </GlassPanel>
-        )}
-      </div>
-
-      {/* Onboarding — full variant only when <50% (auto handles), at the bottom */}
-      <OnboardingChecklist />
+      <section className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+        <div className="surface-card rounded-2xl p-5 sm:p-6">
+          <div className="flex items-center justify-between"><div><p className="text-eyebrow text-primary">Milestones</p><h2 className="mt-1 text-xl">Recently earned badges</h2></div><Link to="/achievements" className="text-sm font-bold text-primary">View all</Link></div>
+          {badges.length ? (
+            <div className="mt-5 space-y-3">{badges.slice(-2).reverse().map((badge) => <div key={badge.moduleId} className="flex items-center gap-3 rounded-xl bg-success-soft p-3"><span className="grid size-10 place-items-center rounded-full bg-success text-success-foreground"><Award className="size-5" /></span><div><p className="text-sm font-bold">{badge.name}</p><p className="text-xs text-muted-foreground">{badge.description}</p></div></div>)}</div>
+          ) : (
+            <div className="mt-5 flex items-center gap-4 rounded-xl bg-muted p-4"><span className="grid size-11 shrink-0 place-items-center rounded-full bg-card text-muted-foreground"><Award className="size-5" /></span><div><p className="text-sm font-bold">Your first badge is waiting</p><p className="mt-0.5 text-xs leading-5 text-muted-foreground">Finish AI Fundamentals and pass its quiz to become an AI Explorer.</p></div></div>
+          )}
+        </div>
+        <Link to="/practice" className="surface-card card-lift group flex flex-col justify-between rounded-2xl p-5 sm:p-6">
+          <span className="grid size-11 place-items-center rounded-xl bg-module-tools-soft text-module-tools"><Lightbulb className="size-6" /></span>
+          <div className="mt-6"><p className="text-eyebrow text-module-tools">Put it into practice</p><h2 className="mt-2 text-xl">Try a quick challenge</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">Write a stronger prompt or make the call in an ethical AI scenario.</p></div>
+          <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-primary">Start practicing <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" /></span>
+        </Link>
+      </section>
     </div>
   );
 }

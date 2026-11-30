@@ -9,31 +9,22 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { Toaster } from "@/components/ui/sonner";
-import { AuthProvider } from "@/contexts/AuthContext";
-import { SmoothScroll } from "@/components/ui-custom/SmoothScroll";
+import { ProgressProvider } from "@/contexts/ProgressContext";
 import { BRAND } from "@/lib/brand";
-
 import appCss from "../styles.css?url";
 
 function NotFoundComponent() {
   return (
-    <div className="relative flex min-h-screen items-center justify-center px-4">
-      <div className="relative z-10 max-w-md text-center">
-        <h1 className="font-display text-8xl text-gradient">404</h1>
-        <h2 className="mt-4 text-xl text-foreground">Off the map</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          That page isn't part of {BRAND.name}.
-        </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition hover:opacity-90"
-          >
-            Back to base
-          </Link>
-        </div>
+    <main className="flex min-h-screen items-center justify-center px-5">
+      <div className="max-w-md text-center">
+        <p className="text-eyebrow text-primary">404 · Wrong turn</p>
+        <h1 className="mt-3 text-4xl">This lesson isn’t on the map.</h1>
+        <p className="mt-3 text-muted-foreground">Head back to your AIgnite dashboard to keep learning.</p>
+        <Link to="/dashboard" className="mt-6 inline-flex rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-foreground">
+          Back to dashboard
+        </Link>
       </div>
-    </div>
+    </main>
   );
 }
 
@@ -41,31 +32,19 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
   return (
-    <div className="relative flex min-h-screen items-center justify-center px-4">
-      <div className="relative z-10 max-w-md text-center">
-        <h1 className="font-display text-3xl text-foreground">Something snapped</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {error instanceof Error ? error.message : String(error)}
-        </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <button
-            onClick={() => {
-              router.invalidate();
-              reset();
-            }}
-            className="rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:opacity-90"
-          >
-            Try again
-          </button>
-          <a
-            href="/"
-            className="rounded-full border border-glass-border bg-glass px-5 py-2.5 text-sm font-medium text-foreground hover:bg-glass-strong"
-          >
-            Home
-          </a>
-        </div>
+    <main className="flex min-h-screen items-center justify-center px-5">
+      <div className="max-w-md text-center">
+        <p className="text-eyebrow text-destructive">Something went wrong</p>
+        <h1 className="mt-3 text-3xl">Let’s try that again.</h1>
+        <p className="mt-3 text-sm text-muted-foreground">Your saved learning progress has not been changed.</p>
+        <button
+          onClick={() => { router.invalidate(); reset(); }}
+          className="mt-6 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-foreground"
+        >
+          Try again
+        </button>
       </div>
-    </div>
+    </main>
   );
 }
 
@@ -74,16 +53,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: `${BRAND.tagline} — ${BRAND.name}` },
+      { title: `${BRAND.name} — ${BRAND.tagline}` },
       { name: "description", content: BRAND.description },
-      { property: "og:title", content: `${BRAND.tagline} — ${BRAND.name}` },
+      { property: "og:title", content: `${BRAND.name} — ${BRAND.tagline}` },
       { property: "og:description", content: BRAND.description },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: BRAND.name },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: `${BRAND.tagline} — ${BRAND.name}` },
+      { name: "twitter:card", content: "summary" },
+      { name: "twitter:title", content: `${BRAND.name} — ${BRAND.tagline}` },
       { name: "twitter:description", content: BRAND.description },
-
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -91,7 +69,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Manrope:wght@300;400;500;600;700;800&family=Urbanist:wght@300;400;500;600;700;800&family=Epilogue:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&family=Geist+Mono:wght@400;500&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@500;600;700;800&display=swap",
       },
     ],
   }),
@@ -103,14 +81,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="dark">
-      <head>
-        <HeadContent />
-      </head>
-      <body>
-        {children}
-        <Scripts />
-      </body>
+    <html lang="en">
+      <head><HeadContent /></head>
+      <body>{children}<Scripts /></body>
     </html>
   );
 }
@@ -119,16 +92,10 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <SmoothScroll />
+      <ProgressProvider>
         <Outlet />
-        <Toaster
-          position="bottom-right"
-          toastOptions={{
-            className: "glass-strong text-foreground border-glass-border",
-          }}
-        />
-      </AuthProvider>
+        <Toaster position="bottom-right" toastOptions={{ className: "bg-card text-card-foreground border-border" }} />
+      </ProgressProvider>
     </QueryClientProvider>
   );
 }
