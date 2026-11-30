@@ -96,7 +96,7 @@ function Dashboard() {
                 <p className="mt-2 min-h-10 text-sm leading-5 text-muted-foreground">{module.description}</p>
                 <div className="mt-5 flex items-center justify-between text-xs font-semibold text-muted-foreground"><span>{moduleProgress.lessonsComplete}/{module.lessons.length} lessons</span><span>{moduleProgress.percent}%</span></div>
                 <ProgressBar value={moduleProgress.percent} label={`${module.title} progress`} className="mt-2" />
-                <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-primary">{moduleProgress.completed ? "Continue module" : "Start module"}<ArrowRight className="size-4 transition-transform group-hover:translate-x-1" /></span>
+                <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-primary">{moduleProgress.percent === 100 ? "Review module" : moduleProgress.completed ? "Continue module" : "Start module"}<ArrowRight className="size-4 transition-transform group-hover:translate-x-1" /></span>
               </Link>
             );
           })}
