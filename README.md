@@ -1,4 +1,4 @@
-# Campaign Canvas
+# AIgnite
 
 A marketing command center for building, managing, and tracking campaigns —
 built as a Lovable template you can remix in one click.

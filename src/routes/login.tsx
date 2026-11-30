@@ -203,15 +203,15 @@ function LoginPage() {
                     aria-hidden
                   >
                     <defs>
-                      <linearGradient id="m-grad" x1="0" y1="0" x2="1" y2="1">
+                      <linearGradient id="a-grad" x1="0" y1="0" x2="1" y2="1">
                         <stop offset="0%" stopColor="oklch(0.92 0.05 275)" />
                         <stop offset="100%" stopColor="oklch(0.88 0.12 340)" />
                       </linearGradient>
                     </defs>
                     <path
-                      d="M4 19V6.5c0-.5.6-.8 1-.5L12 11l7-5c.4-.3 1 0 1 .5V19"
+                      d="M5 19L12 5l7 14M8.4 13.6h7.2"
                       fill="none"
-                      stroke="url(#m-grad)"
+                      stroke="url(#a-grad)"
                       strokeWidth="2"
                       strokeLinecap="round"
                       strokeLinejoin="round"
