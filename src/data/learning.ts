@@ -168,7 +168,7 @@ export const MODULES: LearningModule[] = [
     description: "Write stronger prompts and use AI to study, create, and check information.",
     colorClass: "text-module-tools",
     softColorClass: "bg-module-tools-soft",
-    source: "Adapted from the University of Utah Center for Teaching Excellence’s Student Guide to AI Generative Tools (Fall 2024): Harnessing AI, Master Prompts, Examples of Responsible Use of AI, and Further AI Resources. Activities are adapted for grades 9–12; 2024 tool prices and university access offers are not reproduced.",
+    source: "Adapted from the University of Utah Center for Teaching Excellence’s Student Guide to AI Generative Tools (Fall 2024) and Adobe Acrobat’s The Quick-start Guide to Writing Powerful Prompts, pp. 2–7. Examples are adapted for grades 9–12; business productivity figures, tool-specific security claims, and university access offers are not generalized to other tools.",
     badge: { name: "Prompt Pro", description: "Complete AI Tools & Techniques" },
     lessons: [
       {
@@ -184,6 +184,10 @@ export const MODULES: LearningModule[] = [
           {
             heading: "Improve the first answer",
             body: "Break a large task into smaller requests: first suggest an outline, then review one section. Add relevant context, ask for alternative approaches, and refine the prompt after reviewing the output. Try “Give two different explanations and compare their strengths.” Do not share private information or assume that a polished answer is accurate.",
+          },
+          {
+            heading: "Task, context, expectations, and format",
+            body: "Adobe’s document-prompting guide offers another useful checklist: task (what to do), context (which material to use), expectations (what the answer should focus on), and format (how to present it). Try “Summarize the attached biology chapter for a grade 10 revision session. Focus on how photosynthesis and respiration differ. Use five bullet points and keep the total under 150 words.” Use clear language and avoid conflicting instructions, such as asking for both a one-sentence answer and a detailed essay.",
           },
           {
             heading: "Ask for a critique, then check it",
@@ -206,6 +210,10 @@ export const MODULES: LearningModule[] = [
             heading: "Study actively",
             body: "Ask for a quiz, explain your answer aloud, or request a hint before seeing the solution. AI can help turn approved notes into a study guide, plan revision around deadlines, or suggest extra practice on a weak topic. Compare any summary with your original notes so missing details and errors do not become study habits. AI supports your learning; it does not replace your teacher or your own effort.",
           },
+          {
+            heading: "Summarize, compare, and organize documents",
+            body: "With permission to use your materials, ask a document-aware tool to summarize a chapter, compare two readings, or extract action items from project notes. Name the documents and the comparison criteria. For example: “Compare Reading A and Reading B on renewable energy. Create a table with columns for each author’s main claim, supporting evidence, and limitations. Include page references where available.” Use the table to guide your own reading, not replace it.",
+          },
         ],
         keyPoint: "Use AI to practice thinking, not to avoid thinking.",
       },
@@ -227,6 +235,10 @@ export const MODULES: LearningModule[] = [
             heading: "Choose the right kind of tool",
             body: "Different tools support writing and editing, code suggestions, image and audio creation, presentations, translation, research, or note organization. Match the tool to the task instead of expecting one chatbot to do everything. For a presentation, you might request an outline and then build the slides yourself; for translation, check meaning and tone. Use school-approved tools, check age requirements and current access terms with a teacher or guardian, and protect any material you upload.",
           },
+          {
+            heading: "Ask, analyze, edit, create, and brainstorm",
+            body: "Choose a clear action for each request. Ask: “What deadline is listed in this project brief?” Analyze: “Compare the evidence in these two articles.” Edit: “Suggest clearer wording for my introduction without changing its meaning.” Create: “Turn these approved notes into a presentation outline.” Brainstorm: “Suggest five questions our group should investigate next.” Specify the audience, tone, length, and output format when they matter, then review the result yourself.",
+          },
         ],
         keyPoint: "You are responsible for understanding your work and following your teacher’s AI rules.",
       },
@@ -246,7 +258,7 @@ export const MODULES: LearningModule[] = [
           },
           {
             heading: "Research and citations need evidence",
-            body: "AI can suggest search terms, organize questions, or help format a citation for a real source you provide. Open the original source and confirm that it supports the claim, quotation, or statistic. Check the required citation style yourself or ask your teacher. A plausible citation, an AI self-check, or a tool’s plagiarism claim is not proof that your work is accurate or properly attributed.",
+            body: "AI can suggest search terms, organize questions, or help format a citation for a real source you provide. In a document-aware tool, ask for page or section references and open them to check that each claim, quotation, date, or statistic matches the source. Ask the tool to say when information is missing rather than guess. A reference can still point to the wrong passage, so check it yourself. A plausible citation, an AI self-check, or a tool’s plagiarism claim is not proof of accuracy or proper attribution.",
           },
         ],
         keyPoint: "Verify important claims with reliable sources you can open and read yourself.",
@@ -254,15 +266,15 @@ export const MODULES: LearningModule[] = [
     ],
     quiz: [
       {
-        question: "Which prompt best combines context, task, constraints, and outcome?",
+        question: "Which document prompt best specifies task, context, expectations, and format?",
         options: [
           "Do my project",
           "Tell me stuff about science",
-          "Make a 10-question grade 9 quiz on cell structure, with answers and one hint per question",
+          "Summarize the attached biology chapter for grade 10 revision; focus on photosynthesis and use five bullet points under 150 words",
           "You are the best AI, so give me something good",
         ],
         correctIndex: 2,
-        explanation: "The prompt supplies grade 9 context, asks for a quiz, sets the topic and quantity, and specifies answers and hints as the desired output.",
+        explanation: "The task is summarizing, the context is the attached chapter and grade 10 revision, the focus is photosynthesis, and the format is five bullet points under 150 words.",
       },
       {
         question: "Which study habit uses AI most actively?",
@@ -277,10 +289,10 @@ export const MODULES: LearningModule[] = [
         explanation: "Meta-prompting can help improve a response, but the model’s self-review can also contain mistakes. Independent source checking is still necessary.",
       },
       {
-        question: "An AI answer includes a link to a scientific study. What should you do?",
-        options: ["Trust it because the formatting looks professional", "Open and verify the original study", "Ask the same model to agree with itself", "Use it only if it is long"],
+        question: "A document assistant gives a page reference for a fact in its summary. What should you do?",
+        options: ["Trust it because page references guarantee accuracy", "Open the referenced page and check that it supports the fact", "Ask the same tool to agree with itself", "Use it only if the summary is long"],
         correctIndex: 1,
-        explanation: "AI can invent citations. Verify that the source exists and actually supports the claim.",
+        explanation: "Attributions help you find evidence, but can be incorrect or mismatched. Check the original passage rather than trusting the reference alone.",
       },
     ],
   },
