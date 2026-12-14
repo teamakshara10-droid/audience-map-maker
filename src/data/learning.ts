@@ -23,6 +23,7 @@ export type LearningModule = {
   description: string;
   colorClass: string;
   softColorClass: string;
+  source?: string;
   lessons: Lesson[];
   quiz: QuizQuestion[];
   badge: { name: string; description: string };
@@ -33,16 +34,17 @@ export const MODULES: LearningModule[] = [
     id: "fundamentals",
     title: "AI Fundamentals",
     shortTitle: "Fundamentals",
-    description: "Understand what AI is, how it learns, and where you already see it.",
+    description: "Explore how AI learns, understands language, and helps solve real-world problems.",
     colorClass: "text-module-fundamentals",
     softColorClass: "bg-module-fundamentals-soft",
+    source: "Selected topics adapted from Microsoft’s Imagine Cup Junior student guide, Fundamentals of Artificial Intelligence, Module 1, pp. 7–27 and 29–30. Examples and explanations have been updated.",
     badge: { name: "AI Explorer", description: "Complete AI Fundamentals" },
     lessons: [
       {
         id: "what-is-ai",
         title: "What AI is",
-        summary: "A plain-language introduction to artificial intelligence.",
-        minutes: 3,
+        summary: "Understand AI, why people use it, and how it differs from simple automation.",
+        minutes: 4,
         sections: [
           {
             heading: "A helpful definition",
@@ -50,7 +52,11 @@ export const MODULES: LearningModule[] = [
           },
           {
             heading: "AI is already around you",
-            body: "Music recommendations, spam filters, maps that predict traffic, and photo search all use forms of AI. Some AI only recognizes patterns, while generative AI creates new text, images, audio, or code.",
+            body: "Music recommendations, spam filters, maps that predict traffic, and photo search all use forms of AI. A voice assistant can combine speech recognition with language processing to respond to a request. Not every automatic action is AI: a timer that switches a light on at 7 p.m. simply follows a fixed rule.",
+          },
+          {
+            heading: "Why use AI?",
+            body: "AI can help people spot patterns in large amounts of information, make predictions, and handle repetitive tasks. For example, a farmer might use crop photos to spot signs of disease earlier. Start with a real problem, then ask whether AI adds value compared with a simpler solution. People still need to set the goal and check the results.",
           },
         ],
         keyPoint: "AI is a set of tools for finding patterns and generating outputs—not a human mind.",
@@ -58,8 +64,8 @@ export const MODULES: LearningModule[] = [
       {
         id: "how-ai-works",
         title: "How AI works at a basic level",
-        summary: "Follow the simple path from data to training to a useful output.",
-        minutes: 4,
+        summary: "Follow the path from collecting good data to training and testing a model.",
+        minutes: 5,
         sections: [
           {
             heading: "Data, training, and prediction",
@@ -67,7 +73,11 @@ export const MODULES: LearningModule[] = [
           },
           {
             heading: "A simple example",
-            body: "To build a spam filter, developers might use many emails labeled “spam” or “not spam.” The model learns patterns associated with each label. When a new email arrives, it estimates which label fits best. It can still be wrong, so human review matters.",
+            body: "To build a spam filter, developers might use many emails labeled “spam” or “not spam.” The model learns patterns associated with each label. Developers then test it on emails it did not see during training. When a new email arrives, it estimates which label fits best. It can still be wrong, so human review matters.",
+          },
+          {
+            heading: "Choose data carefully",
+            body: "A dataset is a collection of related examples, such as weather measurements, survey responses, or labeled images. Data can come from sensors, observations, or existing records. Public datasets are available to others; private datasets have restricted access. Before using one, check who collected it, its purpose, missing values, how current it is, and whether it represents the people or situations involved. Publicly available does not mean free of privacy concerns or license restrictions.",
           },
         ],
         keyPoint: "Models learn statistical patterns from examples, then apply those patterns to new inputs.",
@@ -75,16 +85,20 @@ export const MODULES: LearningModule[] = [
       {
         id: "machine-learning-generative-ai",
         title: "Machine learning and generative AI",
-        summary: "See how these related ideas fit together.",
-        minutes: 4,
+        summary: "Connect machine learning, deep learning, and generative AI with the tools behind them.",
+        minutes: 5,
         sections: [
           {
             heading: "Machine learning",
-            body: "Machine learning is a way of building AI by learning patterns from data instead of writing a rule for every situation. A model might learn to estimate a house price or identify whether a photo contains a cat.",
+            body: "Machine learning is a way of building AI by learning patterns from data instead of writing a rule for every situation. A model might learn to estimate a house price or identify whether a photo contains a cat. Deep learning is a type of machine learning that uses neural networks with many layers to learn complex patterns. These networks are mathematical systems, not human brains.",
           },
           {
             heading: "Generative AI",
             body: "Generative AI is a type of AI that creates new content. A chatbot predicts useful next pieces of text; an image model generates pixels that match a description. The result may sound or look convincing even when it contains mistakes.",
+          },
+          {
+            heading: "Cloud services, APIs, and programming",
+            body: "Cloud computing uses remote computers reached over a network to store data and run software. Some AI models run in the cloud; others run on your device. An API (application programming interface) lets one program request a service from another, such as sending an image to an image-recognition service. Developers often use Python for AI projects and R for statistics and data analysis. You do not need to learn programming to understand these ideas. Cloud storage by itself is not AI, and private data should only be shared with permission and suitable safeguards.",
           },
         ],
         keyPoint: "Generative AI creates content, but a confident result is not automatically a correct one.",
@@ -92,16 +106,20 @@ export const MODULES: LearningModule[] = [
       {
         id: "real-world-ai",
         title: "Common real-world examples",
-        summary: "Explore useful AI systems and their limitations.",
-        minutes: 3,
+        summary: "Recognize language, speech, and vision systems—and their real-world uses.",
+        minutes: 5,
         sections: [
           {
-            heading: "Everyday uses",
-            body: "AI helps translate languages, caption videos, detect fraud, recommend study resources, and assist doctors with analyzing scans. These systems work best when people understand their purpose and check important results.",
+            heading: "Language, speech, and vision",
+            body: "Natural language processing (NLP) helps computers work with human language, for example through translation or identifying the purpose of a message. Natural language generation (NLG) produces text, such as a written summary of weather data. Speech recognition turns spoken words into text; speech synthesis turns text into spoken audio. Computer vision analyzes images or video. A virtual agent, such as a support chatbot, can combine several of these abilities to hold a conversation.",
+          },
+          {
+            heading: "AI across industries",
+            body: "In healthcare, AI can help clinicians examine scans or identify risk patterns, but qualified professionals must evaluate the results. In agriculture, it can analyze crop images or weather data to support planting decisions. In retail, it can predict demand so stores plan stock. At school or work, it can support captions, translation, and drafting. Each example starts with data, a specific task, and a person responsible for checking the outcome.",
           },
           {
             heading: "Useful is not perfect",
-            body: "A translation can miss tone, a recommendation can narrow your choices, and a classification can reflect biased data. Ask what the system is designed to do, what data shaped it, and who checks its impact.",
+            body: "A translation can miss tone, speech recognition can struggle with background noise or accents, and an image classifier can fail on unfamiliar photos. Predictions can also reflect biased or incomplete data. Think of an AI tool you use: what input does it receive, what output does it produce, and what could go wrong? Ask who checks its impact before relying on it.",
           },
         ],
         keyPoint: "Good AI use combines a suitable tool with human judgment and responsibility.",
@@ -120,22 +138,22 @@ export const MODULES: LearningModule[] = [
         explanation: "AI covers tools that recognize patterns, make predictions, or generate content; it is not always correct or conscious.",
       },
       {
-        question: "What does an AI model primarily learn from training data?",
-        options: ["Human emotions", "Patterns in examples", "Perfect moral judgment", "The rules of every subject"],
+        question: "Before training an AI model with a public dataset, what should you check?",
+        options: ["Only whether the file is large", "Its source, quality, permissions, and how well it fits the task", "Whether it guarantees perfect predictions", "Nothing, because public data is always safe to use"],
         correctIndex: 1,
-        explanation: "Training adjusts a model so it can recognize and apply patterns found in examples.",
+        explanation: "Models learn patterns from examples. Poor-quality or unrepresentative data can lead to poor results, and public availability does not remove privacy or license restrictions.",
       },
       {
-        question: "What makes generative AI different?",
-        options: ["It never needs data", "It only sorts numbers", "It creates new content", "It works without human oversight"],
+        question: "Which example uses natural language generation (NLG)?",
+        options: ["Converting spoken words into text", "Identifying a plant in a photo", "Producing a written weather summary from data", "Storing a file in the cloud"],
         correctIndex: 2,
-        explanation: "Generative AI produces content such as text, images, audio, or code.",
+        explanation: "NLG produces text. Speech recognition turns speech into text, computer vision analyzes images, and cloud storage stores data rather than generating language.",
       },
       {
-        question: "Why should people check important AI outputs?",
-        options: ["AI outputs are random", "AI is only used for entertainment", "Checking makes the model conscious", "AI can make confident mistakes"],
+        question: "A farming app uses an API to request a crop-image analysis. Which statement is correct?",
+        options: ["The API makes every prediction correct", "Cloud storage alone diagnoses crop disease", "The app no longer needs human review", "The API connects programs, but a person should still check the AI result"],
         correctIndex: 3,
-        explanation: "AI can produce plausible but incorrect or biased results, so human review is essential for important decisions.",
+        explanation: "An API lets programs request services from each other. Image analysis can support a farming decision, but unfamiliar images, incomplete data, or bias can cause mistakes.",
       },
     ],
   },

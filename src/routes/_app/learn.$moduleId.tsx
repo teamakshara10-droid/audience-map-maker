@@ -107,6 +107,7 @@ function ModuleDetail({ module }: { module: LearningModule }) {
                 <p className={`flex items-center gap-2 text-sm font-bold ${module.colorClass}`}><Lightbulb className="size-5" /> Remember this</p>
                 <p className="mt-2 text-sm font-semibold leading-6">{activeLesson.keyPoint}</p>
               </div>
+              {module.source && <p className="text-xs leading-5 text-muted-foreground"><strong>Source:</strong> {module.source}</p>}
               <div className="flex flex-col-reverse gap-3 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
                 <button onClick={() => { const previous = module.lessons[activeIndex - 1]; if (previous) setActiveLessonId(previous.id); }} disabled={activeIndex === 0} className="inline-flex items-center justify-center gap-2 rounded-xl border border-border px-4 py-3 text-sm font-bold disabled:opacity-40"><ChevronLeft className="size-4" /> Previous</button>
                 <button onClick={continueLesson} className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-foreground transition hover:opacity-90">
