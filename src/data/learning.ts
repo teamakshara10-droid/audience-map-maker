@@ -303,7 +303,7 @@ export const MODULES: LearningModule[] = [
     description: "Make fair, safe, honest choices when you use and share AI.",
     colorClass: "text-module-ethics",
     softColorClass: "bg-module-ethics-soft",
-    source: "Adapted from the University of Utah Center for Teaching Excellence’s Student Guide to AI Generative Tools (Fall 2024): Classroom AI How-to Manual, Student AI Checklist, Concerns in Generative AI, and Guiding Principles. Guidance is adapted for school assignments and does not replace your teacher’s rules.",
+    source: "Adapted from the University of Utah Center for Teaching Excellence’s Student Guide to AI Generative Tools (Fall 2024) and IBM’s Everyday Ethics for Artificial Intelligence: Five Practices of Everyday Ethics, Consider Outcomes, Align with Norms and Values, Minimize Bias and Improve Inclusivity, Ensure Explainability, and Protect User Data. Examples are adapted for students and do not replace school rules or legal guidance.",
     badge: { name: "AI Ethics Champion", description: "Complete Ethical AI" },
     lessons: [
       {
@@ -319,6 +319,10 @@ export const MODULES: LearningModule[] = [
           {
             heading: "What you can do",
             body: "Look for different outcomes across groups, question high-impact automated decisions, and include affected people in review. A person should be able to challenge decisions that affect them. Some models are hard to interpret: we cannot easily explain exactly why they produced a result. That makes testing, documenting limitations, and responsible human review especially important.",
+          },
+          {
+            heading: "Include different voices",
+            body: "IBM’s guide recommends diverse teams, representative data, and ongoing feedback from people affected by AI. For a school project, ask whether a voice-based tool works across accents and whether students with disabilities have another way to use it. Do not assume your own experience represents everyone. Watch for confirmation bias: noticing only examples that support what you already believe. Investigate complaints and retest after changes rather than declaring the tool fair once and moving on.",
           },
         ],
         keyPoint: "Fair AI use requires checking impacts on real people, not trusting automation blindly.",
@@ -337,6 +341,10 @@ export const MODULES: LearningModule[] = [
             heading: "Check the tool",
             body: "Read the privacy settings, data-retention terms, and school rules. A tool may store or reuse uploaded information depending on its policies and settings; do not assume a chat is confidential. Use approved accounts, share only what the task needs, and remove identifying details when possible. Consent alone does not override school rules or make a tool safe for sensitive data.",
           },
+          {
+            heading: "Keep people in control of their data",
+            body: "People should know what data a tool collects, why it needs it, who can access it, and how it may be shared. Look for clear permission requests and privacy settings that are easy to find and change. Collect the minimum needed and provide a way to decline unnecessary sharing. Protect not just raw data but also sensitive insights inferred from it, such as someone’s habits. In a class project, explain your data choices before collecting information and ask a teacher to help with secure handling.",
+          },
         ],
         keyPoint: "Share the minimum information needed, and never expose someone else’s private data.",
       },
@@ -353,6 +361,10 @@ export const MODULES: LearningModule[] = [
           {
             heading: "Slow the spread",
             body: "Verify claims before sharing them, especially breaking news or shocking images. Look for original reporting, credible evidence, dates, and corrections. Label AI-generated media clearly when there is a risk of confusion. Never use synthetic content to impersonate someone, mislead an audience, or spread an unsupported accusation. You remain responsible for what you publish, even if AI created it.",
+          },
+          {
+            heading: "Transparency and explainability",
+            body: "Transparency means making it clear that AI is involved, what it is for, and what its limitations are. Explainability means helping people understand why a particular result or recommendation was produced. For example, a study-resource recommender should identify itself as AI and explain which topics influenced a suggestion. For important decisions, people need a way to ask questions and seek human review. A chatbot’s fluent explanation is not proof that it accurately describes the model’s internal process.",
           },
         ],
         keyPoint: "Confident language is not evidence; verify before you trust or share.",
@@ -405,28 +417,36 @@ export const MODULES: LearningModule[] = [
             heading: "Keep people in the loop",
             body: "For serious decisions about health, safety, money, or someone’s opportunities, involve qualified people. AI should support human judgment, not remove a person’s ability to question a decision. Agree who reviews the output, handles errors, and takes responsibility. Saying “the AI decided” is not an excuse for harm or for submitting work you do not understand.",
           },
+          {
+            heading: "Five everyday ethics practices",
+            body: "IBM’s framework asks teams to consider outcomes, respect different norms and values, minimize bias and improve inclusion, ensure explainability, and protect user data. Apply it before an AI project begins, not just at the end. Ask who benefits, who could be harmed, and whether a simpler non-AI option would work. A recommendation system may be convenient but narrow the viewpoints people see. Discuss trade-offs with the affected community rather than assuming one set of values fits everyone.",
+          },
+          {
+            heading: "Try it: a school study assistant",
+            body: "Imagine your group is designing a study assistant. Plan access for students with different needs, clearly label AI suggestions, avoid collecting unnecessary personal details, and provide a teacher-reviewed alternative when advice is disputed. Keep a short record of your choices, known limitations, and who handles problems. Gather feedback and check again after changes. Trustworthy AI needs fairness, explainability, transparency, privacy, and robustness—working reliably under different conditions—not just a high test score.",
+          },
         ],
         keyPoint: "Responsible AI use means purposeful choices, human judgment, and accountability.",
       },
     ],
     quiz: [
       {
-        question: "How can biased training data affect an AI system?",
-        options: ["It always improves fairness", "It can repeat unfair patterns", "It only changes the colors", "It has no effect on outputs"],
+        question: "A school voice assistant struggles with some students’ accents. What is the fairest next step?",
+        options: ["Tell those students to change their accents", "Gather feedback from affected students, improve representative testing, and offer another way to use it", "Ignore the problem because most users are satisfied", "Declare the tool fair after testing it only on its creators"],
         correctIndex: 1,
-        explanation: "Models can reproduce inequalities and omissions present in their training data.",
+        explanation: "Inclusive design involves affected people, tests different needs, and revisits failures. Good average performance can still hide unfair outcomes.",
       },
       {
-        question: "Which information is safest to paste into an AI tool?",
-        options: ["A friend’s health details", "Your passwords", "A public science question with no personal details", "Private class messages"],
+        question: "Which design best keeps students in control of their data?",
+        options: ["Collect all personal details in case they are useful later", "Hide sharing settings to keep the screen simple", "Explain what is collected, request permission, and allow unnecessary sharing to be declined", "Assume using the app means agreeing to every future use"],
         correctIndex: 2,
-        explanation: "Use non-sensitive information and share only what is needed for the task.",
+        explanation: "Data control requires clear information, meaningful choices, and minimal collection. Privacy settings should be easy to find and adjust.",
       },
       {
-        question: "What is an AI hallucination?",
-        options: ["A human dream about AI", "A false or unsupported generated output", "A privacy setting", "A type of computer screen"],
+        question: "Which statement distinguishes transparency from explainability?",
+        options: ["Both mean hiding AI so users cannot tell it is involved", "Transparency tells people AI is involved and its purpose; explainability helps them understand a particular result", "Transparency guarantees every result is correct", "Explainability means accepting any chatbot explanation without checking"],
         correctIndex: 1,
-        explanation: "Hallucinations are plausible-sounding outputs that are false or unsupported.",
+        explanation: "Transparency describes the system and its use; explainability helps people understand a result. Neither removes the need for evidence or human review.",
       },
       {
         question: "Your teacher allows AI brainstorming but not drafting. Which action supports academic integrity?",
