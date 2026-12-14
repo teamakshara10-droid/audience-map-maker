@@ -8,3 +8,5 @@
 - [x] Apply the responsive AIgnite visual system and route metadata.
 - [x] Verify learning, quiz, practice, persistence, and navigation flows.
 - [x] Confirmed: no sign-in; save progress in this browser only.
+- [x] Integrate the generative AI student guide into the three existing modules and quizzes.
+- [x] Verify updated lessons, quizzes, source credits, and device-saved progress.

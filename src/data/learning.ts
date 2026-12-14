@@ -37,7 +37,7 @@ export const MODULES: LearningModule[] = [
     description: "Explore how AI learns, understands language, and helps solve real-world problems.",
     colorClass: "text-module-fundamentals",
     softColorClass: "bg-module-fundamentals-soft",
-    source: "Selected topics adapted from Microsoft’s Imagine Cup Junior student guide, Fundamentals of Artificial Intelligence, Module 1, pp. 7–27 and 29–30. Examples and explanations have been updated.",
+    source: "Adapted from Microsoft’s Imagine Cup Junior student guide, Fundamentals of Artificial Intelligence, Module 1, pp. 7–27 and 29–30, and the University of Utah Center for Teaching Excellence’s Student Guide to AI Generative Tools (Fall 2024), Terminology and Concerns in Generative AI. Explanations have been updated for grades 9–12.",
     badge: { name: "AI Explorer", description: "Complete AI Fundamentals" },
     lessons: [
       {
@@ -94,7 +94,11 @@ export const MODULES: LearningModule[] = [
           },
           {
             heading: "Generative AI",
-            body: "Generative AI is a type of AI that creates new content. A chatbot predicts useful next pieces of text; an image model generates pixels that match a description. The result may sound or look convincing even when it contains mistakes.",
+            body: "Generative AI creates new content such as text, images, audio, and video. A large language model (LLM) is trained on large amounts of text to recognize language patterns and generate responses to prompts. A prompt is the input or instruction you give a model. An LLM generates text by predicting successive pieces of text; it is not a database of verified facts. A convincing response can still contain mistakes.",
+          },
+          {
+            heading: "Multimodal AI",
+            body: "A modality is a type of information, such as text, an image, or audio. Multimodal AI works with more than one type. For example, you might give it a photo of a plant and a written question, then receive a text description. Different tools support different inputs and outputs. Understanding an image or producing fluent text does not guarantee accuracy or human-like understanding.",
           },
           {
             heading: "Cloud services, APIs, and programming",
@@ -119,7 +123,7 @@ export const MODULES: LearningModule[] = [
           },
           {
             heading: "Useful is not perfect",
-            body: "A translation can miss tone, speech recognition can struggle with background noise or accents, and an image classifier can fail on unfamiliar photos. Predictions can also reflect biased or incomplete data. Think of an AI tool you use: what input does it receive, what output does it produce, and what could go wrong? Ask who checks its impact before relying on it.",
+            body: "A translation can miss tone, speech recognition can struggle with background noise or accents, and an image classifier can fail on unfamiliar photos. Generalization means working well on new examples: a crop model trained on clear daylight photos may struggle with blurry night photos. Predictions can also reflect biased or incomplete data. Think of an AI tool you use: what input does it receive, what output does it produce, and what could go wrong? Ask who checks its impact before relying on it.",
           },
         ],
         keyPoint: "Good AI use combines a suitable tool with human judgment and responsibility.",
@@ -127,15 +131,15 @@ export const MODULES: LearningModule[] = [
     ],
     quiz: [
       {
-        question: "Which statement best describes AI?",
+        question: "Which statement correctly describes a large language model (LLM)?",
         options: [
-          "Technology that performs tasks involving pattern recognition, prediction, or generation",
-          "A computer program that is always correct",
+          "A model trained on language patterns that generates text in response to prompts",
+          "A database that guarantees every answer is verified",
           "A digital person with human feelings",
-          "Any app connected to the internet",
+          "Any app that stores files online",
         ],
         correctIndex: 0,
-        explanation: "AI covers tools that recognize patterns, make predictions, or generate content; it is not always correct or conscious.",
+        explanation: "An LLM learns patterns from text and generates responses. It can produce convincing errors and is not a verified fact database.",
       },
       {
         question: "Before training an AI model with a public dataset, what should you check?",
@@ -164,6 +168,7 @@ export const MODULES: LearningModule[] = [
     description: "Write stronger prompts and use AI to study, create, and check information.",
     colorClass: "text-module-tools",
     softColorClass: "bg-module-tools-soft",
+    source: "Adapted from the University of Utah Center for Teaching Excellence’s Student Guide to AI Generative Tools (Fall 2024): Harnessing AI, Master Prompts, Examples of Responsible Use of AI, and Further AI Resources. Activities are adapted for grades 9–12; 2024 tool prices and university access offers are not reproduced.",
     badge: { name: "Prompt Pro", description: "Complete AI Tools & Techniques" },
     lessons: [
       {
@@ -174,14 +179,18 @@ export const MODULES: LearningModule[] = [
         sections: [
           {
             heading: "Give the model useful direction",
-            body: "A strong prompt explains your goal, includes relevant context, and describes the format you want. Instead of “Help with history,” try “Create five quiz questions about the causes of World War I for a grade 10 student, with an answer key.”",
+            body: "Use role/context + task/action + constraints/guidance + outcome/focus. For example: “Act as a study coach for a grade 10 student. Create five practice questions about the causes of World War I. Use plain language and include one hint per question. Put the answer key at the end so I can test myself.” A role helps set the style; it does not make the model a qualified expert.",
           },
           {
             heading: "Improve the first answer",
-            body: "Treat prompting as a conversation. Ask for a simpler explanation, a different example, or a checklist. Do not share private information, and do not assume a polished answer is accurate.",
+            body: "Break a large task into smaller requests: first suggest an outline, then review one section. Add relevant context, ask for alternative approaches, and refine the prompt after reviewing the output. Try “Give two different explanations and compare their strengths.” Do not share private information or assume that a polished answer is accurate.",
+          },
+          {
+            heading: "Ask for a critique, then check it",
+            body: "Meta-prompting means asking AI to review or improve a prompt or its own output. Try “What parts of this explanation are unclear? Suggest a clearer version and flag claims I should verify.” This can reveal useful revisions, but the model’s critique can also be wrong. Check important claims independently rather than treating self-review as proof.",
           },
         ],
-        keyPoint: "Use goal + context + format, then refine the result with a specific follow-up.",
+        keyPoint: "Give context, a task, constraints, and a desired outcome; then refine and independently check the response.",
       },
       {
         id: "brainstorming-studying",
@@ -191,11 +200,11 @@ export const MODULES: LearningModule[] = [
         sections: [
           {
             heading: "Generate options, then choose",
-            body: "AI can suggest project angles, essay questions, mnemonic devices, or practice problems. Use its ideas as starting points. Select what fits your assignment and add your own reasoning.",
+            body: "AI can suggest project angles, story ideas, essay questions, outlines, or mnemonic devices. Ask for several options rather than one final answer. You can also request questions a skeptical reader might ask about your argument. Choose what fits your assignment and develop it with your own reasoning and voice.",
           },
           {
             heading: "Study actively",
-            body: "Ask for a quiz, explain your answer aloud, or request a hint before seeing the solution. These activities make you retrieve and apply knowledge. Simply copying an AI summary is much less effective.",
+            body: "Ask for a quiz, explain your answer aloud, or request a hint before seeing the solution. AI can help turn approved notes into a study guide, plan revision around deadlines, or suggest extra practice on a weak topic. Compare any summary with your original notes so missing details and errors do not become study habits. AI supports your learning; it does not replace your teacher or your own effort.",
           },
         ],
         keyPoint: "Use AI to practice thinking, not to avoid thinking.",
@@ -214,6 +223,10 @@ export const MODULES: LearningModule[] = [
             heading: "Follow the rules",
             body: "Teachers may allow different levels of AI help. Check the assignment rules, keep notes on how you used AI, and cite or acknowledge that use when required. Never use AI to bypass a test of your own skills.",
           },
+          {
+            heading: "Choose the right kind of tool",
+            body: "Different tools support writing and editing, code suggestions, image and audio creation, presentations, translation, research, or note organization. Match the tool to the task instead of expecting one chatbot to do everything. For a presentation, you might request an outline and then build the slides yourself; for translation, check meaning and tone. Use school-approved tools, check age requirements and current access terms with a teacher or guardian, and protect any material you upload.",
+          },
         ],
         keyPoint: "You are responsible for understanding your work and following your teacher’s AI rules.",
       },
@@ -231,13 +244,17 @@ export const MODULES: LearningModule[] = [
             heading: "Compare and ask questions",
             body: "Use more than one trustworthy source, especially for health, news, or controversial topics. Ask: Who created this source? What evidence supports it? Is it current? What might be missing?",
           },
+          {
+            heading: "Research and citations need evidence",
+            body: "AI can suggest search terms, organize questions, or help format a citation for a real source you provide. Open the original source and confirm that it supports the claim, quotation, or statistic. Check the required citation style yourself or ask your teacher. A plausible citation, an AI self-check, or a tool’s plagiarism claim is not proof that your work is accurate or properly attributed.",
+          },
         ],
         keyPoint: "Verify important claims with reliable sources you can open and read yourself.",
       },
     ],
     quiz: [
       {
-        question: "Which prompt is most effective?",
+        question: "Which prompt best combines context, task, constraints, and outcome?",
         options: [
           "Do my project",
           "Tell me stuff about science",
@@ -245,7 +262,7 @@ export const MODULES: LearningModule[] = [
           "You are the best AI, so give me something good",
         ],
         correctIndex: 2,
-        explanation: "The strongest prompt states the goal, audience, topic, quantity, and desired format.",
+        explanation: "The prompt supplies grade 9 context, asks for a quiz, sets the topic and quantity, and specifies answers and hints as the desired output.",
       },
       {
         question: "Which study habit uses AI most actively?",
@@ -254,10 +271,10 @@ export const MODULES: LearningModule[] = [
         explanation: "Practice questions and explanations require retrieval and reasoning, which support learning.",
       },
       {
-        question: "What should you do before submitting AI-assisted coding work?",
-        options: ["Hide that you used AI", "Assume the code is secure", "Test it and make sure you understand it", "Delete all assignment instructions"],
+        question: "AI critiques its own answer and says every fact is correct. What should you do?",
+        options: ["Treat that as proof", "Skip checking the sources", "Use the critique as feedback and independently verify important claims", "Assume a longer critique is more accurate"],
         correctIndex: 2,
-        explanation: "You remain responsible for testing, understanding, and following rules for any work you submit.",
+        explanation: "Meta-prompting can help improve a response, but the model’s self-review can also contain mistakes. Independent source checking is still necessary.",
       },
       {
         question: "An AI answer includes a link to a scientific study. What should you do?",
@@ -274,6 +291,7 @@ export const MODULES: LearningModule[] = [
     description: "Make fair, safe, honest choices when you use and share AI.",
     colorClass: "text-module-ethics",
     softColorClass: "bg-module-ethics-soft",
+    source: "Adapted from the University of Utah Center for Teaching Excellence’s Student Guide to AI Generative Tools (Fall 2024): Classroom AI How-to Manual, Student AI Checklist, Concerns in Generative AI, and Guiding Principles. Guidance is adapted for school assignments and does not replace your teacher’s rules.",
     badge: { name: "AI Ethics Champion", description: "Complete Ethical AI" },
     lessons: [
       {
@@ -288,7 +306,7 @@ export const MODULES: LearningModule[] = [
           },
           {
             heading: "What you can do",
-            body: "Look for different outcomes across groups, question high-impact automated decisions, and include affected people in review. A person should be able to challenge decisions that affect them.",
+            body: "Look for different outcomes across groups, question high-impact automated decisions, and include affected people in review. A person should be able to challenge decisions that affect them. Some models are hard to interpret: we cannot easily explain exactly why they produced a result. That makes testing, documenting limitations, and responsible human review especially important.",
           },
         ],
         keyPoint: "Fair AI use requires checking impacts on real people, not trusting automation blindly.",
@@ -305,7 +323,7 @@ export const MODULES: LearningModule[] = [
           },
           {
             heading: "Check the tool",
-            body: "Read the privacy settings and school rules. Use approved accounts, share only what the task needs, and remove identifying details when possible. A free tool may still have a cost: your data.",
+            body: "Read the privacy settings, data-retention terms, and school rules. A tool may store or reuse uploaded information depending on its policies and settings; do not assume a chat is confidential. Use approved accounts, share only what the task needs, and remove identifying details when possible. Consent alone does not override school rules or make a tool safe for sensitive data.",
           },
         ],
         keyPoint: "Share the minimum information needed, and never expose someone else’s private data.",
@@ -322,7 +340,7 @@ export const MODULES: LearningModule[] = [
           },
           {
             heading: "Slow the spread",
-            body: "Verify claims before sharing them, especially breaking news or shocking images. Look for original reporting, credible evidence, dates, and corrections. Label AI-generated media clearly when there is a risk of confusion.",
+            body: "Verify claims before sharing them, especially breaking news or shocking images. Look for original reporting, credible evidence, dates, and corrections. Label AI-generated media clearly when there is a risk of confusion. Never use synthetic content to impersonate someone, mislead an audience, or spread an unsupported accusation. You remain responsible for what you publish, even if AI created it.",
           },
         ],
         keyPoint: "Confident language is not evidence; verify before you trust or share.",
@@ -339,7 +357,7 @@ export const MODULES: LearningModule[] = [
           },
           {
             heading: "Use material responsibly",
-            body: "Follow license terms, avoid imitating a living artist for a misleading purpose, and do not claim someone else’s work as entirely your own. For important projects, use original material or sources with clear permission.",
+            body: "Follow license terms, avoid imitating a living artist for a misleading purpose, and do not claim someone else’s work as entirely your own. Do not upload protected material unless you have permission for that use. Review outputs for borrowed text or recognizable work and credit real sources as required. Editing AI output or naming the tool does not automatically resolve copyright or plagiarism concerns; ask your teacher when unsure.",
           },
         ],
         keyPoint: "Respect ownership, licenses, and creators when you generate or reuse content.",
@@ -352,11 +370,11 @@ export const MODULES: LearningModule[] = [
         sections: [
           {
             heading: "Know the boundary",
-            body: "Brainstorming with permission may be acceptable; submitting AI work as your own may be misconduct. The boundary depends on the assignment, so read the instructions or ask your teacher before you begin.",
+            body: "AI policies can differ between teachers, subjects, and even assignments in the same class. Read the assignment and school policy before using a tool; if AI is not mentioned, ask rather than assuming permission. Brainstorming may be allowed while drafting is not. Acknowledging AI use does not make a prohibited use acceptable.",
           },
           {
             heading: "Be transparent",
-            body: "Keep your drafts, prompts, and sources when useful. Acknowledge AI assistance as required, and make sure the final ideas and explanations reflect your own understanding.",
+            body: "Keep your drafts, relevant prompts, and verified sources. Explain which tool helped and how you used it, following your teacher’s acknowledgment or citation requirements. Ask for clarification if needed. The final work should reflect your own ideas and voice, and you should be able to explain it without relying on AI.",
           },
         ],
         keyPoint: "Follow the assignment rules, disclose AI help, and take responsibility for your work.",
@@ -369,11 +387,11 @@ export const MODULES: LearningModule[] = [
         sections: [
           {
             heading: "Think before, during, and after",
-            body: "Before: decide whether AI fits the task and protect private data. During: give clear instructions and watch for bias. After: verify important claims, respect ownership, and be transparent about your use.",
+            body: "Before: confirm permission for this assignment, understand the limits, and protect private data. During: keep your own ideas and voice, check claims against real sources, look for bias, and document AI assistance. After: review the final work, include required acknowledgments, and make sure you can explain your findings and show the evidence behind them without AI.",
           },
           {
             heading: "Keep people in the loop",
-            body: "For serious decisions about health, safety, money, or someone’s opportunities, involve qualified people. AI can support a decision, but humans must consider context, consequences, and accountability.",
+            body: "For serious decisions about health, safety, money, or someone’s opportunities, involve qualified people. AI should support human judgment, not remove a person’s ability to question a decision. Agree who reviews the output, handles errors, and takes responsibility. Saying “the AI decided” is not an excuse for harm or for submitting work you do not understand.",
           },
         ],
         keyPoint: "Responsible AI use means purposeful choices, human judgment, and accountability.",
@@ -399,10 +417,10 @@ export const MODULES: LearningModule[] = [
         explanation: "Hallucinations are plausible-sounding outputs that are false or unsupported.",
       },
       {
-        question: "Which action supports academic integrity?",
-        options: ["Submitting AI text as entirely your own", "Ignoring assignment rules", "Hiding all sources", "Following AI rules and acknowledging assistance"],
+        question: "Your teacher allows AI brainstorming but not drafting. Which action supports academic integrity?",
+        options: ["Submit an AI-written draft with an acknowledgment", "Assume a different class’s AI policy applies", "Hide the prompts after generating the essay", "Use AI for ideas, write the draft yourself, and acknowledge help as required"],
         correctIndex: 3,
-        explanation: "Honest AI use follows the assignment and is transparent about assistance.",
+        explanation: "Follow the rules for this specific assignment and be transparent. An acknowledgment does not give permission to use AI for a prohibited task.",
       },
     ],
   },
