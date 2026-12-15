@@ -468,14 +468,49 @@ export type PromptCriterion = {
   keywordGroups: string[][];
 };
 
+export type PracticeCategory = "prompts" | "scenarios";
+export type PracticeDifficulty = "easy" | "medium" | "hard";
+
+/** Concepts new practice challenges rotate through; each one is taught in the lessons above. */
+export const PRACTICE_TOPICS: Record<PracticeCategory, string[]> = {
+  prompts: [
+    "task",
+    "context",
+    "expectations",
+    "format",
+    "specificity",
+    "verification",
+    "brainstorming",
+    "organization",
+    "studying",
+    "writing feedback",
+    "research",
+  ],
+  scenarios: [
+    "privacy",
+    "bias",
+    "fairness",
+    "transparency",
+    "explainability",
+    "accountability",
+    "verification",
+    "attribution",
+    "academic integrity",
+    "school AI policies",
+  ],
+};
+
 export type PromptChallenge = {
   id: string;
   title: string;
   description: string;
   minWords: number;
   criteria: PromptCriterion[];
+  topic?: string;
+  difficulty?: PracticeDifficulty;
 };
 
+/** Starter set, used only when a new challenge cannot be generated. */
 export const PROMPT_CHALLENGES: PromptChallenge[] = [
   {
     id: "study-plan",
@@ -519,8 +554,13 @@ export type EthicalScenario = {
   options: string[];
   correctIndex: number;
   explanation: string;
+  /** One sentence per option, in option order, on why that choice is or is not responsible. */
+  optionFeedback?: string[];
+  topic?: string;
+  difficulty?: PracticeDifficulty;
 };
 
+/** Starter set, used only when a new scenario cannot be generated. */
 export const ETHICAL_SCENARIOS: EthicalScenario[] = [
   {
     id: "private-group-chat",

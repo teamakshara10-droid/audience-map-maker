@@ -19,6 +19,7 @@ type ProgressContextValue = {
   completeLesson: (lessonId: string) => void;
   recordQuiz: (moduleId: ModuleId, score: number) => void;
   completePractice: (practiceId: string) => void;
+  earnPractice: (practiceId: string) => void;
 };
 
 const ProgressContext = createContext<ProgressContextValue | null>(null);
@@ -74,11 +75,19 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     );
   }, []);
 
+  const earnPractice = useCallback((practiceId: string) => {
+    setProgress((current) =>
+      current.earnedPractice.includes(practiceId)
+        ? current
+        : { ...current, earnedPractice: [...current.earnedPractice, practiceId] },
+    );
+  }, []);
+
   const xp = calculateXp(progress);
   const level = getLevel(xp);
   const value = useMemo(
-    () => ({ progress, hydrated, xp, level, completeLesson, recordQuiz, completePractice }),
-    [progress, hydrated, xp, level, completeLesson, recordQuiz, completePractice],
+    () => ({ progress, hydrated, xp, level, completeLesson, recordQuiz, completePractice, earnPractice }),
+    [progress, hydrated, xp, level, completeLesson, recordQuiz, completePractice, earnPractice],
   );
 
   return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>;

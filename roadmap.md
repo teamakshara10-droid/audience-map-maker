@@ -12,3 +12,4 @@
 - [x] Verify updated lessons, quizzes, source credits, and device-saved progress.
 - [x] Read module quiz questions from the user's questions table by module ID, keeping XP, levels and badges.
 - [x] Confirmed all three modules load their real questions from the questions table.
+- [x] Generate fresh Practice challenges in both categories, avoid recent repeats, and award XP per completed challenge.

@@ -2,6 +2,7 @@ import { ALL_LESSON_IDS, MODULES, type ModuleId } from "@/data/learning";
 
 export const LESSON_XP = 25;
 export const QUIZ_XP = 100;
+export const PRACTICE_XP = 10;
 export const XP_PER_LEVEL = 250;
 export const QUIZ_PASS_PERCENT = 75;
 
@@ -10,6 +11,8 @@ export type LearningProgress = {
   passedQuizzes: ModuleId[];
   quizScores: Partial<Record<ModuleId, number>>;
   completedPractice: string[];
+  /** Practice challenges completed successfully; each earns PRACTICE_XP once. */
+  earnedPractice: string[];
 };
 
 export const EMPTY_PROGRESS: LearningProgress = {
@@ -17,12 +20,14 @@ export const EMPTY_PROGRESS: LearningProgress = {
   passedQuizzes: [],
   quizScores: {},
   completedPractice: [],
+  earnedPractice: [],
 };
 
 export function calculateXp(progress: LearningProgress) {
   const lessonCount = new Set(progress.completedLessons.filter((id) => ALL_LESSON_IDS.includes(id))).size;
   const quizCount = new Set(progress.passedQuizzes.filter((id) => MODULES.some((module) => module.id === id))).size;
-  return lessonCount * LESSON_XP + quizCount * QUIZ_XP;
+  const practiceCount = new Set(progress.earnedPractice).size;
+  return lessonCount * LESSON_XP + quizCount * QUIZ_XP + practiceCount * PRACTICE_XP;
 }
 
 export function getLevel(xp: number) {
@@ -90,6 +95,9 @@ export function normalizeProgress(value: unknown): LearningProgress {
   const completedPractice = Array.isArray(input.completedPractice)
     ? [...new Set(input.completedPractice.filter((id): id is string => typeof id === "string"))]
     : [];
+  const earnedPractice = Array.isArray(input.earnedPractice)
+    ? [...new Set(input.earnedPractice.filter((id): id is string => typeof id === "string"))]
+    : [];
   const quizScores: LearningProgress["quizScores"] = {};
   for (const module of MODULES) {
     const score = input.quizScores?.[module.id];
@@ -97,5 +105,5 @@ export function normalizeProgress(value: unknown): LearningProgress {
       quizScores[module.id] = Math.max(0, Math.min(100, Math.round(score)));
     }
   }
-  return { completedLessons, passedQuizzes, completedPractice, quizScores };
+  return { completedLessons, passedQuizzes, completedPractice, earnedPractice, quizScores };
 }

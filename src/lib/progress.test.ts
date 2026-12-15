@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { MODULES } from "@/data/learning";
 import {
   EMPTY_PROGRESS,
+  PRACTICE_XP,
   calculateXp,
   getEarnedBadges,
   getLevel,
@@ -18,6 +19,7 @@ function completeModule(moduleIndex: number): LearningProgress {
     passedQuizzes: [module.id],
     quizScores: { [module.id]: 100 },
     completedPractice: [],
+    earnedPractice: [],
   };
 }
 
@@ -51,6 +53,13 @@ describe("AIgnite learning rules", () => {
   it("tracks overall progress across lessons and module quizzes", () => {
     expect(getOverallProgress(EMPTY_PROGRESS)).toBe(0);
     expect(getOverallProgress(completeModule(0))).toBe(29);
+  });
+
+  it("awards 10 XP once for each completed practice challenge", () => {
+    expect(PRACTICE_XP).toBe(10);
+    expect(calculateXp({ ...EMPTY_PROGRESS, earnedPractice: ["a", "b", "a"] })).toBe(20);
+    expect(calculateXp({ ...EMPTY_PROGRESS, completedPractice: ["tried-only"] })).toBe(0);
+    expect(getOverallProgress({ ...EMPTY_PROGRESS, earnedPractice: ["a"] })).toBe(0);
   });
 
   it("advances levels using earned XP", () => {
