@@ -71,7 +71,7 @@ export function mapQuestionRows(rows: unknown): QuizQuestion[] {
 
 /** Reads one module's questions from public.questions by its module_id (read-only). */
 export async function fetchModuleQuestions(moduleId: ModuleId): Promise<QuizQuestion[]> {
-  const url = `${QUESTIONS_PROJECT_URL}/rest/v1/questions?select=*&module_id=eq.${QUESTION_MODULE_IDS[moduleId]}`;
+  const url = `${QUESTIONS_PROJECT_URL}/rest/v1/questions?select=*&module_id=eq.${QUESTION_MODULE_IDS[moduleId]}&order=id`;
   const response = await fetch(url, { headers: { apikey: QUESTIONS_PUBLISHABLE_KEY, Accept: "application/json" } });
   if (!response.ok) throw new Error(`Questions request failed (${response.status})`);
   return mapQuestionRows(await response.json());
