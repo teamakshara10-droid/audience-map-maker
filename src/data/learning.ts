@@ -14,6 +14,9 @@ export type QuizQuestion = {
   options: string[];
   correctIndex: number;
   explanation: string;
+  points?: number;
+  topic?: string;
+  difficulty?: string;
 };
 
 export type LearningModule = {

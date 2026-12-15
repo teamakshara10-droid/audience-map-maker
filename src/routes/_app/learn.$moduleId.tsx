@@ -1,11 +1,13 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, Award, BookOpen, Check, CheckCircle2, ChevronLeft, Circle, Lightbulb, Lock, RotateCcw, XCircle } from "lucide-react";
 import { ModuleIcon } from "@/components/learning/ModuleIcon";
 import { ProgressBar } from "@/components/learning/ProgressBar";
 import { useProgress } from "@/contexts/ProgressContext";
-import { getModule, type LearningModule } from "@/data/learning";
+import { getModule, type LearningModule, type QuizQuestion } from "@/data/learning";
 import { LESSON_XP, QUIZ_PASS_PERCENT, getModuleProgress } from "@/lib/progress";
+import { moduleQuestionsQuery } from "@/lib/quiz-questions";
 
 export const Route = createFileRoute("/_app/learn/$moduleId")({
   beforeLoad: ({ params }) => { if (!getModule(params.moduleId)) throw notFound(); },
@@ -125,16 +127,49 @@ function ModuleDetail({ module }: { module: LearningModule }) {
 }
 
 function ModuleQuiz({ module }: { module: LearningModule }) {
+  const { data, isPending, isError, refetch, isFetching } = useQuery(moduleQuestionsQuery(module.id));
+
+  if (isPending) {
+    return (
+      <section className="surface-card rounded-3xl p-6 sm:p-8" role="status" aria-live="polite">
+        <p className="text-eyebrow text-primary">Final check</p>
+        <h2 className="mt-2 text-2xl sm:text-3xl">{module.shortTitle} quiz</h2>
+        <p className="mt-2 text-sm leading-6 text-muted-foreground">Loading quiz questions…</p>
+      </section>
+    );
+  }
+
+  // The built-in questions are used only when the question bank cannot be reached or has none for this module.
+  const fromBank = !isError && data.length > 0;
+  const questions = fromBank ? data : module.quiz;
+  return (
+    <QuizForm
+      key={fromBank ? "bank" : "built-in"}
+      module={module}
+      questions={questions}
+      notice={fromBank ? null : (
+        <div className="mx-6 mt-6 flex flex-col gap-3 rounded-2xl bg-muted p-4 text-sm leading-6 text-muted-foreground sm:mx-8 sm:flex-row sm:items-center sm:justify-between" data-testid="quiz-fallback-notice">
+          <p>The question bank could not be loaded, so this quiz is using the built-in questions.</p>
+          <button type="button" onClick={() => { void refetch(); }} disabled={isFetching} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-xs font-bold text-foreground disabled:opacity-45"><RotateCcw className="size-3.5" /> Reload questions</button>
+        </div>
+      )}
+    />
+  );
+}
+
+function QuizForm({ module, questions, notice }: { module: LearningModule; questions: QuizQuestion[]; notice: ReactNode }) {
   const { progress, recordQuiz } = useProgress();
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [submitted, setSubmitted] = useState(false);
   const answeredCount = Object.keys(answers).length;
-  const correctCount = module.quiz.filter((question, index) => answers[index] === question.correctIndex).length;
-  const score = Math.round((correctCount / module.quiz.length) * 100);
+  const correctCount = questions.filter((question, index) => answers[index] === question.correctIndex).length;
+  const score = Math.round((correctCount / questions.length) * 100);
+  const totalPoints = questions.reduce((sum, question) => sum + (question.points ?? 0), 0);
+  const earnedPoints = questions.reduce((sum, question, index) => sum + (answers[index] === question.correctIndex ? (question.points ?? 0) : 0), 0);
   const passed = score >= QUIZ_PASS_PERCENT;
 
   const submitQuiz = () => {
-    if (answeredCount !== module.quiz.length) return;
+    if (answeredCount !== questions.length) return;
     recordQuiz(module.id, score);
     setSubmitted(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -147,22 +182,31 @@ function ModuleQuiz({ module }: { module: LearningModule }) {
       <div className="border-b border-border p-6 sm:p-8">
         <p className="text-eyebrow text-primary">Final check</p>
         <h2 className="mt-2 text-2xl sm:text-3xl">{module.shortTitle} quiz</h2>
-        <p className="mt-2 text-sm leading-6 text-muted-foreground">Answer all {module.quiz.length} questions. Score {QUIZ_PASS_PERCENT}% or higher to earn +100 XP and your {module.badge.name} badge.</p>
+        <p className="mt-2 text-sm leading-6 text-muted-foreground">Answer all {questions.length} questions. Score {QUIZ_PASS_PERCENT}% or higher to earn +100 XP and your {module.badge.name} badge.</p>
       </div>
+
+      {notice}
 
       {submitted && (
         <div className={`mx-6 mt-6 rounded-2xl p-5 sm:mx-8 ${passed ? "bg-success-soft" : "bg-muted"}`} role="status">
           <div className="flex items-start gap-3">
             {passed ? <Award className="mt-0.5 size-7 shrink-0 text-success" /> : <RotateCcw className="mt-0.5 size-6 shrink-0 text-primary" />}
-            <div><h3 className="text-xl">{passed ? `${score}% — quiz passed!` : `${score}% — almost there`}</h3><p className="mt-1 text-sm leading-6 text-muted-foreground">{passed ? `You earned the ${module.badge.name} badge. Your progress and XP are saved.` : `You need ${QUIZ_PASS_PERCENT}% to pass. Review the explanations, then try again.`}</p></div>
+            <div><h3 className="text-xl">{passed ? `${score}% — quiz passed!` : `${score}% — almost there`}</h3><p className="mt-1 text-sm leading-6 text-muted-foreground">{passed ? `You earned the ${module.badge.name} badge. Your progress and XP are saved.` : `You need ${QUIZ_PASS_PERCENT}% to pass. Review the explanations, then try again.`}{totalPoints > 0 && <span className="mt-1 block font-bold text-foreground">Points: {earnedPoints}/{totalPoints}</span>}</p></div>
           </div>
         </div>
       )}
 
       <div className="space-y-8 p-6 sm:p-8">
-        {module.quiz.map((question, questionIndex) => (
+        {questions.map((question, questionIndex) => (
           <fieldset key={question.question} className="border-b border-border pb-8 last:border-0 last:pb-0">
             <legend className="w-full text-base font-bold leading-6"><span className="mr-2 text-primary">{questionIndex + 1}.</span>{question.question}</legend>
+            {(question.points !== undefined || question.topic || question.difficulty) && (
+              <p className="mt-2 flex flex-wrap gap-2 text-xs font-bold text-muted-foreground">
+                {question.points !== undefined && <span className="rounded-full bg-muted px-2.5 py-1">{question.points} {question.points === 1 ? "point" : "points"}</span>}
+                {question.topic && <span className="rounded-full bg-muted px-2.5 py-1">{question.topic}</span>}
+                {question.difficulty && <span className="rounded-full bg-muted px-2.5 py-1 capitalize">{question.difficulty}</span>}
+              </p>
+            )}
             <div className="mt-4 grid gap-2.5">
               {question.options.map((option, optionIndex) => {
                 const selected = answers[questionIndex] === optionIndex;
@@ -175,7 +219,7 @@ function ModuleQuiz({ module }: { module: LearningModule }) {
                       ? "border-primary bg-primary/5"
                       : "border-border hover:border-primary/50 hover:bg-muted/50";
                 return (
-                  <button key={option} type="button" role="radio" aria-checked={selected} disabled={submitted} onClick={() => setAnswers((current) => ({ ...current, [questionIndex]: optionIndex }))} className={`flex items-start gap-3 rounded-xl border p-3.5 text-left text-sm leading-6 transition ${style}`}>
+                  <button key={`${optionIndex}-${option}`} type="button" role="radio" aria-checked={selected} disabled={submitted} onClick={() => setAnswers((current) => ({ ...current, [questionIndex]: optionIndex }))} className={`flex items-start gap-3 rounded-xl border p-3.5 text-left text-sm leading-6 transition ${style}`}>
                     <span className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border text-[11px] font-bold ${selected || (submitted && correct) ? "border-primary text-primary" : "border-border text-muted-foreground"}`}>{String.fromCharCode(65 + optionIndex)}</span>
                     <span className="flex-1">{option}</span>
                     {submitted && correct && <Check className="mt-1 size-4 shrink-0 text-success" aria-label="Correct answer" />}
@@ -184,20 +228,25 @@ function ModuleQuiz({ module }: { module: LearningModule }) {
                 );
               })}
             </div>
-            {submitted && <p className="mt-3 rounded-xl bg-muted p-3 text-xs leading-5 text-muted-foreground"><strong className="text-foreground">Why:</strong> {question.explanation}</p>}
+            {submitted && (
+              <p className="mt-3 rounded-xl bg-muted p-3 text-xs leading-5 text-muted-foreground">
+                <strong className={answers[questionIndex] === question.correctIndex ? "text-success" : "text-destructive"}>{answers[questionIndex] === question.correctIndex ? "Correct" : "Incorrect"}{question.points !== undefined ? ` · ${answers[questionIndex] === question.correctIndex ? question.points : 0}/${question.points} points` : ""}.</strong>
+                {question.explanation && <> <strong className="text-foreground">Why:</strong> {question.explanation}</>}
+              </p>
+            )}
           </fieldset>
         ))}
       </div>
 
       <div className="flex flex-col gap-3 border-t border-border bg-muted/40 p-6 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-        <p className="text-xs font-semibold text-muted-foreground">{submitted ? `Best score: ${progress.quizScores[module.id] ?? score}%` : `${answeredCount}/${module.quiz.length} answered`}</p>
+        <p className="text-xs font-semibold text-muted-foreground">{submitted ? `Best score: ${progress.quizScores[module.id] ?? score}%` : `${answeredCount}/${questions.length} answered`}</p>
         {submitted ? (
           <div className="flex gap-3">
             <button onClick={retry} className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 py-3 text-sm font-bold"><RotateCcw className="size-4" /> Try again</button>
             {passed && <Link to="/achievements" className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground">View badge <ArrowRight className="size-4" /></Link>}
           </div>
         ) : (
-          <button onClick={submitQuiz} disabled={answeredCount !== module.quiz.length} className="rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-foreground disabled:opacity-45">Submit quiz</button>
+          <button onClick={submitQuiz} disabled={answeredCount !== questions.length} className="rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-foreground disabled:opacity-45">Submit quiz</button>
         )}
       </div>
     </section>

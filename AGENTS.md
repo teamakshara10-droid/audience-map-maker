@@ -6,3 +6,4 @@
 - The app shell with the four-item navigation is `src/routes/_app.tsx`; add no further top-level destinations without the user asking. Why: the brief fixes navigation to four items.
 - Colors come from tokens in `src/styles.css` (including `module-*`, `hero-*`, `sidebar-*`, `success-*`); no hard-coded color utilities in components. Why: one cohesive palette.
 - `src/routes/lovable/email/*` and `src/lib/email-templates/*` are platform email scaffolding kept from the template; leave them unless email is being changed.
+- Module quiz questions are read (read-only) from the user's own Supabase project's `public.questions` by `module_id`, through `src/lib/quiz-questions.ts`; the built-in `quiz` arrays in `src/data/learning.ts` are only the fallback when none load. Why: the user's table is the source of truth and must never be written to or copied.

@@ -10,3 +10,5 @@
 - [x] Confirmed: no sign-in; save progress in this browser only.
 - [x] Integrate the generative AI student guide into the three existing modules and quizzes.
 - [x] Verify updated lessons, quizzes, source credits, and device-saved progress.
+- [x] Read module quiz questions from the user's questions table by module ID, keeping XP, levels and badges.
+- [ ] Confirm all three modules load their questions — waits on the user allowing public reads on the questions table.
